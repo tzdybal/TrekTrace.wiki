@@ -1,8 +1,8 @@
 == Technical Details ==
 
 === Overview ===
-There are two main branches of application. First, historically older, is SQLite based version. It uses standard [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/database/package-summary.html|BlackBerry API for database access]].
-Second version uses [[http://www.sybase.com/developer/mobile/sqlanywhere/ultralite|Sybase SQL Anywhere UltraLightJ 12]] for persistence. The main advantage of this version is the possibility to synchronize Database with standalone database server.
+There are two main branches of application. First, historically older, is SQLite based version. It uses standard [[BlackBerry API for database access|http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/database/package-summary.html]].
+Second version uses [[Sybase SQL Anywhere UltraLightJ 12|http://www.sybase.com/developer/mobile/sqlanywhere/ultralite]] for persistence. The main advantage of this version is the possibility to synchronize Database with standalone database server.
 
 === Development environment ===
 Project is created in Eclipse, using BlackBerry Java Plug-in 1.5.0.
@@ -40,7 +40,7 @@ RouteDao contain one more method - getAllRoutes which lists all routes stored in
 
 === User interface ===
 Every view in application have single, well defined role.
-All screens of application are presented on [[Screenshots|screenshots page]].
+All screens of application are presented on [[screenshots page|Screenshots]].
 
 Most of views use only simple, default components/fields. They are too simple to be described here. But altitude plot view and map view, are more interesting.
 
@@ -48,21 +48,21 @@ Most of views use only simple, default components/fields. They are too simple to
 AltitudePlotScreen is derived from FullScreen class. Screen uses standard canvas API - the paint method is overwritten.
 Before plotting, route statistics are generated. Using this information we can set the scale of the plot.
 
-At first, the main plot part is created. Points coordinates are calculated using information about screen resolution, route length, difference between lowest and highest point on the route and actual altitude of points. Points coordinates are stored in memory and passed to standard [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Graphics.html#drawFilledPath(int[], int[], byte[], int[])|drawFilledPath]] method.
+At first, the main plot part is created. Points coordinates are calculated using information about screen resolution, route length, difference between lowest and highest point on the route and actual altitude of points. Points coordinates are stored in memory and passed to standard [[drawFilledPath|http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Graphics.html#drawFilledPath(int[], int[], byte[], int[])]] method.
 
 GPS data has limited precision, especially altitude. Plotting of raw data results in highly ragged image. To improve the visual effect, average of few surrounding altitudes is computed, therefore plot is much smoother.
 
 Next, the scale is painted. There is one difficulty - plot dashed lines and use anti-aliasing at the same time. If anti-aliasing is turned on, dashed lines are painted as solid, therefore before painting the scale lines, anti-aliasing must be switched off. And then it' turned on again, because fonts have to be rendered anti-aliased.
-[[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Graphics.html#setStipple(int)|setStipple]] method is used to create dashed line.
+[[setStipple|http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Graphics.html#setStipple(int)]] method is used to create dashed line.
 
 ==== Map Screen ====
-Map view uses custom field - RouteMapField. It's derived from standard [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/lbs/maps/ui/MapField.html|MapField]].
-The paint method is overwritten. Route is plotted using [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Graphics.html#drawLine(int,%20int,%20int,%20int)|drawLine]] method. Conversion between geographical coordinates and screen coordinates is simply done using [[http://www.blackberry.com/developers/docs/4.5.0api/net/rim/device/api/lbs/MapField.html#convertWorldToField(javax.microedition.location.Coordinates,%20net.rim.device.api.ui.XYPoint)|MapField.convertWorldToField]] method.
+Map view uses custom field - RouteMapField. It's derived from standard [[MapField|http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/lbs/maps/ui/MapField.html]].
+The paint method is overwritten. Route is plotted using [[drawLine|http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Graphics.html#drawLine(int,%20int,%20int,%20int)]] method. Conversion between geographical coordinates and screen coordinates is simply done using [[MapField.convertWorldToField|http://www.blackberry.com/developers/docs/4.5.0api/net/rim/device/api/lbs/MapField.html#convertWorldToField(javax.microedition.location.Coordinates,%20net.rim.device.api.ui.XYPoint)]] method.
 
-RouteMapScreen handles user input. It is responsible for zooming in and out and scrolling the map. The [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Screen.html#navigationMovement(int,%20int,%20int,%20int)|navigatoinMovement]] method is overwritten to handle scrolling. Using this method enables to 'catch' movement using buttons and touch screen.
+RouteMapScreen handles user input. It is responsible for zooming in and out and scrolling the map. The [[navigatoinMovement|http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Screen.html#navigationMovement(int,%20int,%20int,%20int)]] method is overwritten to handle scrolling. Using this method enables to 'catch' movement using buttons and touch screen.
 
 === GPS ===
-GPS is handled using observer pattern. Application registers listener, which is notified periodically about new position. Only standard API is used. For more information read [[https://developer.blackberry.com/java/documentation/intro_lbs_1984861_11.html|documentation]].
+GPS is handled using observer pattern. Application registers listener, which is notified periodically about new position. Only standard API is used. For more information read [[documentation|https://developer.blackberry.com/java/documentation/intro_lbs_1984861_11.html|]].
 
 GPSListener is registered when user start tracing a route, and its nullified, when user stops tracing. After every position update, Point is stored in database using DAO. Location checking interval is set to 10 seconds, default timeout is used.
 
