@@ -1,0 +1,5 @@
+== Map navigation ==
+
+* Use Navigation Key to move/scroll the map.
+* Press **i** or **I** to Zoom **I**n.
+* Press **o** or **O** to Zoom **O**ut.

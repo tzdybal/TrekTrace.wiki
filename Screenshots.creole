@@ -1,0 +1,34 @@
+== Main view ==
+
+=== Initial screen. Current positions is shown. ====
+{{img/main1.screen.png|Main Screen}}
+
+=== You can choose route name, while starting the tracing. ====
+{{img/main2.screen.png|Main Screen}}
+
+=== You can stop tracing a route any time.
+{{img/main3.screen.png|Main Screen}}
+
+== Route List ==
+
+=== List shows all saved routes ===
+{{img/list1.screen.png|Route List Screen}}
+
+=== All actions are available in menu ===
+{{img/list2.screen.png|Route List Screen}}
+
+== Altitude Plot ==
+
+=== Altitude plot displays altitude in funciton of distance ===
+{{img/plot1.screen.png|Altitude Plot Screen}}
+
+== Map ==
+
+=== Route can be visualized on the map ===
+{{img/map1.screen.png|Map Screen}}
+
+
+== Statistics ==
+
+=== Applications provides many information about each route ===
+{{img/stats1.screen.png|Route Statistics Screen}}

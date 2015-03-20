@@ -1,0 +1,86 @@
+== Technical Details ==
+
+=== Overview ===
+There are two main branches of application. First, historically older, is SQLite based version. It uses standard [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/database/package-summary.html|BlackBerry API for database access]].
+Second version uses [[http://www.sybase.com/developer/mobile/sqlanywhere/ultralite|Sybase SQL Anywhere UltraLightJ 12]] for persistence. The main advantage of this version is the possibility to synchronize Database with standalone database server.
+
+=== Development environment ===
+Project is created in Eclipse, using BlackBerry Java Plug-in 1.5.0.
+Software was tested on Blacke Berry 9700 Simulator. (SQLite based, version was tested and used on BlackBerry Bold 9000 and Bold 9900, Torch 9810).
+
+Database software used in project:
+* SQL Anywhere Personal Server Version 12.0.1.3457
+* SQL Anywhere MobiLink Server Version 12.0.1.3457
+* Sybase Central 6.1.0.6433
+* SQLite2009Pro v.3.7.9
+
+=== Application Design ===
+Application conforms to Model-View-Controller (MVC) design pattern.
+
+==== Model ====
+Model is described using four classes. All objects stored in database are subclasses of abstract  Entity class. Every entity must have primary key (id field). There are two entities - Route and Point. First stores general information about the route (name and description) and list of points. Points keeps information about latitude, longitude, altitude and timestamp.
+Last class, RouteStats, contain information about the route generated on demand. This information is not persisted in database. Classes are presented on the diagram below.
+
+{{img/model.png|UML Diagram of model classes}}
+
+==== Database ====
+Database was created with KISS (Keep It Simple, Stupid!) motto in mind. It consists of only two tables, connected in relation one-to-many. One table stores route information, another route-points data. Tables are shown below.
+
+{{img/erd.png|Entity Relationship Diagram}}
+
+==== Database Access Objects ====
+Database access is isolated in Data Access Object (DAO) classes. That's why migration from SQLite to UltraLightJ was so easy - application logic was unaffected - only database tier of application changed.
+
+Every entity has its own DAO class. Every class must implement read, saveOrUpdate and remove operation. As the name says:
+* read - gets data from database and constructs object, basing on object ID,
+* saveOrUpdate - stores information in database - if object was previously persisted it is updated, new rows are inserted otherwise,
+* remove - deletes rows from database.
+
+RouteDao contain one more method - getAllRoutes which lists all routes stored in database.
+
+=== User interface ===
+Every view in application have single, well defined role.
+All screens of application are presented on [[Screenshots|screenshots page]].
+
+Most of views use only simple, default components/fields. They are too simple to be described here. But altitude plot view and map view, are more interesting.
+
+==== Altitude Plot Screen ====
+AltitudePlotScreen is derived from FullScreen class. Screen uses standard canvas API - the paint method is overwritten.
+Before plotting, route statistics are generated. Using this information we can set the scale of the plot.
+
+At first, the main plot part is created. Points coordinates are calculated using information about screen resolution, route length, difference between lowest and highest point on the route and actual altitude of points. Points coordinates are stored in memory and passed to standard [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Graphics.html#drawFilledPath(int[], int[], byte[], int[])|drawFilledPath]] method.
+
+GPS data has limited precision, especially altitude. Plotting of raw data results in highly ragged image. To improve the visual effect, average of few surrounding altitudes is computed, therefore plot is much smoother.
+
+Next, the scale is painted. There is one difficulty - plot dashed lines and use anti-aliasing at the same time. If anti-aliasing is turned on, dashed lines are painted as solid, therefore before painting the scale lines, anti-aliasing must be switched off. And then it' turned on again, because fonts have to be rendered anti-aliased.
+[[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Graphics.html#setStipple(int)|setStipple]] method is used to create dashed line.
+
+==== Map Screen ====
+Map view uses custom field - RouteMapField. It's derived from standard [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/lbs/maps/ui/MapField.html|MapField]].
+The paint method is overwritten. Route is plotted using [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Graphics.html#drawLine(int,%20int,%20int,%20int)|drawLine]] method. Conversion between geographical coordinates and screen coordinates is simply done using [[http://www.blackberry.com/developers/docs/4.5.0api/net/rim/device/api/lbs/MapField.html#convertWorldToField(javax.microedition.location.Coordinates,%20net.rim.device.api.ui.XYPoint)|MapField.convertWorldToField]] method.
+
+RouteMapScreen handles user input. It is responsible for zooming in and out and scrolling the map. The [[http://www.blackberry.com/developers/docs/7.1.0api/net/rim/device/api/ui/Screen.html#navigationMovement(int,%20int,%20int,%20int)|navigatoinMovement]] method is overwritten to handle scrolling. Using this method enables to 'catch' movement using buttons and touch screen.
+
+=== GPS ===
+GPS is handled using observer pattern. Application registers listener, which is notified periodically about new position. Only standard API is used. For more information read [[https://developer.blackberry.com/java/documentation/intro_lbs_1984861_11.html|documentation]].
+
+GPSListener is registered when user start tracing a route, and its nullified, when user stops tracing. After every position update, Point is stored in database using DAO. Location checking interval is set to 10 seconds, default timeout is used.
+
+=== Database synchronization ===
+UltraLightJ version of application enables synchronization with remote server. Synchronization is created using Sybase Mobilink.
+
+The central point of synchronization is MobiLink consolidated database. It contains all data synchronized among clients. All tables are synchronized bidirectionally. Conflicts are detected on a row basis. Timestamps are used in conflicts resolution.
+
+== Running application ==
+To run application, following steps are necessary:
+# **IMPORTANT**: Manually start BlackBerry Email and MDS Services Simulator.
+# Start MobiLink Server
+# Open the project in Eclipse BlackBerry Java Plug-in.
+# In Eclipse, right-click on the //BlackBerry_App_Descriptor.xml// and select Run as -> BlackBerry Simulator
+# In simulator window Simulate -> Set IT policy..., then select //Allow Third Party Apps To Use Persistent Store//, click on //>>// button and then on //Set// button.
+# In simulators menu select File -> Load BlackBerry Application or Theme... and select 
+C:\Program Files\SQL Anywhere 12\UltraLite\UltraLiteJ\BlackBerry4.2\UltraLightJ12.cod
+# Start the **TrekTrace** application.
+
+=== Scripts ===
+For convenience, there is a start.bat script in C:\TrekTrace, which starts BlackBerry Email and MDS Services Simulator and MobiLink server.
