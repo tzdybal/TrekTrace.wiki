@@ -1,0 +1,22 @@
+== Welcome ==
+
+TrekTrace is a GPS tracking software for trekkers and bikers.
+
+== Features ==
+* displaying current latitude, longitude and altitude
+* tracking routes
+* displaying altitude plots
+* visualising routes on map
+* route statistics
+
+== Documentation ==
+
+* [[Screenshots]]
+* [[UserManual|User Manual]]
+
+== Technical information == 
+
+* TrekTrace is BlackBerry JDE 5.0 compatible.
+* application uses SQLite and Blackberry Maps API. Plotting is done using standard BlackBerry API.
+* BIS is required for displaying maps.
+* for more information see [[TechnicalDetails|details page]].
